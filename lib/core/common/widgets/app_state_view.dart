@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-
-import '../../core/theme/app_dimentions.dart';
+import '../../../extentions/context_extention.dart';
 import '../../extentions/context_extention.dart';
+import '../../theme/app_dimentions.dart';
 
 enum StateTone { primary, error }
 

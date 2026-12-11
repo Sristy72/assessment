@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../../../common/widgets/app_skeleton.dart';
+import '../../../../core/common/widgets/app_skeleton.dart';
 import '../../../../core/theme/app_dimentions.dart';
 import '../../../../extentions/context_extention.dart';
 
