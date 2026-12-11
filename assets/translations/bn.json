@@ -1,0 +1,74 @@
+{
+  "notices": {
+    "title": "নোটিশ",
+    "markAllRead": "সব পঠিত করুন",
+    "settings": "সেটিংস",
+    "subtitle": {
+      "updated": "এইমাত্র হালনাগাদ হয়েছে",
+      "loading": "নোটিশ লোড হচ্ছে…",
+      "refreshing": "হালনাগাদ হচ্ছে…",
+      "allCaughtUp": "সব পড়া হয়ে গেছে",
+      "couldNotRefresh": "হালনাগাদ করা যায়নি"
+    },
+    "unreadBadge": "{}টি অপঠিত নোটিশ",
+    "filter": {
+      "all": "সব",
+      "unread": "অপঠিত",
+      "classes": "ক্লাস",
+      "exams": "পরীক্ষা",
+      "general": "সাধারণ"
+    },
+    "card": {
+      "newLabel": "নতুন",
+      "openLink": "লিংক খুলুন",
+      "markedAsRead": "পড়া হয়েছে",
+      "markAsUnread": "অপঠিত করুন",
+      "notSaved": "সংরক্ষণ হয়নি। এখনও অপঠিত",
+      "semanticsUnread": "অপঠিত নোটিশ, {}, {}, {}",
+      "semanticsRead": "পঠিত নোটিশ, {}, {}, {}"
+    },
+    "time": {
+      "minutesAgo": "{} মিনিট আগে",
+      "clock": "{period} {time}",
+      "period": {
+        "lateNight": "রাত",
+        "morning": "সকাল",
+        "noon": "দুপুর",
+        "afternoon": "বিকাল",
+        "evening": "সন্ধ্যা",
+        "night": "রাত"
+      }
+    },
+    "empty": {
+      "title": "এখনও কোনো নোটিশ নেই",
+      "message": "আপনার প্রতিষ্ঠানের নতুন নোটিশ এখানে দেখা যাবে। আবার দেখতে নিচে টানুন।",
+      "action": "রিফ্রেশ"
+    },
+    "caughtUp": {
+      "title": "সব নোটিশ পড়া হয়ে গেছে",
+      "message": "এখন কোনো অপঠিত নোটিশ নেই। নতুন নোটিশ এলেই এখানে দেখাব।",
+      "action": "সব নোটিশ দেখুন"
+    },
+    "error": {
+      "title": "নোটিশ লোড করা যায়নি",
+      "message": "ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।",
+      "action": "আবার চেষ্টা করুন"
+    },
+    "snackbar": {
+      "markReadFailed": "পঠিত করা যায়নি",
+      "markAllFailed": "সব পঠিত করা যায়নি",
+      "markedAllRead": "{}টি নোটিশ পঠিত হয়েছে",
+      "retry": "আবার চেষ্টা",
+      "undo": "ফিরিয়ে নিন"
+    }
+  },
+  "settings": {
+    "title": "সেটিংস",
+    "language": "ভাষা",
+    "english": "English",
+    "bangla": "বাংলা",
+    "theme": "থিম",
+    "light": "লাইট",
+    "dark": "ডার্ক"
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "notices": {
+    "title": "Notices",
+    "markAllRead": "Mark all read",
+    "settings": "Settings",
+    "subtitle": {
+      "updated": "Updated just now",
+      "loading": "Loading notices…",
+      "refreshing": "Refreshing…",
+      "allCaughtUp": "All caught up",
+      "couldNotRefresh": "Couldn't refresh"
+    },
+    "unreadBadge": "{} unread notices",
+    "filter": {
+      "all": "All",
+      "unread": "Unread",
+      "classes": "Classes",
+      "exams": "Exams",
+      "general": "General"
+    },
+    "card": {
+      "newLabel": "New",
+      "openLink": "Open link",
+      "markedAsRead": "Marked as read",
+      "markAsUnread": "Mark as unread",
+      "notSaved": "Not saved. Still unread",
+      "semanticsUnread": "Unread notice, {}, {}, {}",
+      "semanticsRead": "Read notice, {}, {}, {}"
+    },
+    "time": {
+      "minutesAgo": "{} min ago",
+      "clock": "{time} {period}",
+      "period": {
+        "lateNight": "AM",
+        "morning": "AM",
+        "noon": "PM",
+        "afternoon": "PM",
+        "evening": "PM",
+        "night": "PM"
+      }
+    },
+    "empty": {
+      "title": "No notices yet",
+      "message": "New notices from your school will show up here. Pull down to check again.",
+      "action": "Refresh"
+    },
+    "caughtUp": {
+      "title": "You're all caught up",
+      "message": "No unread notices right now. We'll show new ones here as soon as they arrive.",
+      "action": "Show all notices"
+    },
+    "error": {
+      "title": "Couldn't load notices",
+      "message": "Check your internet connection, then try again.",
+      "action": "Retry"
+    },
+    "snackbar": {
+      "markReadFailed": "Couldn't mark as read",
+      "markAllFailed": "Couldn't mark all as read",
+      "markedAllRead": "{} notices marked as read",
+      "retry": "Retry",
+      "undo": "Undo"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "language": "Language",
+    "english": "English",
+    "bangla": "বাংলা",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark"
+  }
+}
