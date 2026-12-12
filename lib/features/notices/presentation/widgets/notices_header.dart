@@ -54,90 +54,77 @@ class NoticesHeader extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: AppDimensions.paddingSmall + 2),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 150),
-                      transitionBuilder: (child, animation) => ScaleTransition(
-                        scale: animation,
-                        child: FadeTransition(opacity: animation, child: child),
-                      ),
-                      child: unreadCount > 0
-                          ? _CountBadge(
-                              key: ValueKey(unreadCount),
-                              count: unreadCount,
-                            )
-                          : const SizedBox.shrink(),
-                    ),
+                    // AnimatedSwitcher(
+                    //   duration: const Duration(milliseconds: 150),
+                    //   transitionBuilder: (child, animation) => ScaleTransition(
+                    //     scale: animation,
+                    //     child: FadeTransition(opacity: animation, child: child),
+                    //   ),
+                    //   child: unreadCount > 0
+                    //       ? _CountBadge(
+                    //           key: ValueKey(unreadCount),
+                    //           count: unreadCount,
+                    //         )
+                    //       : const SizedBox.shrink(),
+                    // ),
                   ],
                 ),
               ),
               SizedBox(width: AppDimensions.paddingSmall),
               if (showMarkAllRead) ...[
-                FilledButton.tonalIcon(
+                TextButton(
                   onPressed: onMarkAllRead,
-                  icon: const Icon(Icons.done_all_rounded, size: 18),
-                  label: Text(LocaleKeys.notices_markAllRead.tr()),
-                  style: FilledButton.styleFrom(
-                    minimumSize: const Size(0, 36),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppDimensions.paddingMediumSmall,
-                    ),
-                    backgroundColor: colors.primaryContainer,
-                    foregroundColor: colors.onPrimaryContainer,
-                    disabledBackgroundColor: colors.surfaceContainerHighest,
-                    disabledForegroundColor: context.appColors.muted,
-                    textStyle: context.text.labelLarge,
-                    tapTargetSize: MaterialTapTargetSize.padded,
-                  ),
+                 child: Text(LocaleKeys.notices_markAllRead.tr()),
                 ),
                 SizedBox(width: AppDimensions.paddingXSmall + 2),
               ],
               _SettingsButton(onPressed: onOpenSettings),
             ],
           ),
-          Text(
-            subtitle,
-            style: context.text.bodySmall?.copyWith(
-              fontSize: 13,
-              color: colors.onSurfaceVariant,
-            ),
-          ),
+          // Text(
+          //   subtitle,
+          //   style: context.text.bodySmall?.copyWith(
+          //     fontSize: 13,
+          //     color: colors.onSurfaceVariant,
+          //   ),
+          // ),
         ],
       ),
     );
   }
 }
-
-class _CountBadge extends StatelessWidget {
-  const _CountBadge({super.key, required this.count});
-
-  final int count;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Semantics(
-      label: LocaleKeys.notices_unreadBadge.tr(args: ['$count']),
-      excludeSemantics: true,
-      child: Container(
-        constraints: const BoxConstraints(minWidth: 24),
-        height: 24,
-        padding: const EdgeInsets.symmetric(horizontal: 7),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: colors.primary,
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Text(
-          localizeDigits(context, '$count'),
-          style: context.text.labelSmall?.copyWith(
-            fontSize: 13,
-            color: colors.onPrimary,
-          ),
-        ),
-      ),
-    );
-  }
-}
+//
+// class _CountBadge extends StatelessWidget {
+//   const _CountBadge({super.key, required this.count});
+//
+//   final int count;
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     final colors = context.colors;
+//     return Semantics(
+//       label: LocaleKeys.notices_unreadBadge.tr(args: ['$count']),
+//       excludeSemantics: true,
+//       child: Container(
+//         constraints: const BoxConstraints(minWidth: 24),
+//         height: 24,
+//         padding: const EdgeInsets.symmetric(horizontal: 7),
+//         alignment: Alignment.center,
+//         decoration: BoxDecoration(
+//           color: colors.primary,
+//           borderRadius: BorderRadius.circular(12),
+//         ),
+//         child: Text(
+//           localizeDigits(context, '$count'),
+//           style: context.text.labelSmall?.copyWith(
+//             fontSize: 13,
+//             color: colors.onPrimary,
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }
 
 class _SettingsButton extends StatelessWidget {
   const _SettingsButton({required this.onPressed});

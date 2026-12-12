@@ -1,3 +1,4 @@
+import 'package:assesment/core/theme/app_colours.dart';
 import 'package:flutter/material.dart';
 import '../../../extentions/context_extention.dart';
 import '../../extentions/context_extention.dart';
@@ -65,19 +66,19 @@ class StateView extends StatelessWidget {
                     left: 10,
                     top: 20,
                     size: 10,
-                    color: context.appColors.brand,
+                    color:AppColors.primary,
                   ),
                   _Dot(
                     right: 6,
                     top: 34,
                     size: 7,
-                    color: context.appColors.brand.withValues(alpha: 0.6),
+                    color: AppColors.primary.withValues(alpha: 0.6),
                   ),
                   _Dot(
                     right: 22,
                     bottom: 8,
                     size: 8,
-                    color: context.appColors.brand.withValues(alpha: 0.8),
+                    color: AppColors.primary.withValues(alpha: 0.8),
                   ),
                 ],
               ],

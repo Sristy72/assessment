@@ -1,3 +1,4 @@
+import 'package:assesment/core/theme/app_colours.dart';
 import 'package:flutter/material.dart';
 
 import '../../../extentions/context_extention.dart';
@@ -17,7 +18,7 @@ class SkeletonBox extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: context.appColors.skeleton,
+        color: AppColors.skeleton,
         borderRadius: BorderRadius.circular(
           radius ?? AppDimensions.radiusXSmall,
         ),

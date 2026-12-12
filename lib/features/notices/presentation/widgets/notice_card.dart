@@ -1,7 +1,7 @@
+import 'package:assesment/core/theme/app_colours.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
-import '../../../../core/extentions/context_extention.dart';
 import '../../../../core/l10n/l10n_format.dart';
 import '../../../../core/l10n/locale_keys.g.dart';
 import '../../../../extentions/context_extention.dart';
@@ -51,7 +51,6 @@ class NoticeCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final app = context.appColors;
     final locale = context.locale;
 
     final unread = !notice.isRead;
@@ -61,9 +60,6 @@ class NoticeCard extends StatelessWidget {
     final category = NoticeFilterBar.categoryLabel(notice.category);
     final radius = BorderRadius.circular(AppDimensions.radiusLarge);
 
-    final border = expanded
-        ? Border.all(color: app.brand, width: 1.5)
-        : Border.all(color: colors.outlineVariant);
 
     return Semantics(
       button: true,
@@ -74,27 +70,14 @@ class NoticeCard extends StatelessWidget {
                   : LocaleKeys.notices_card_semanticsRead)
               .tr(args: [title, time, category]),
       excludeSemantics: !expanded,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+      child: Container(
         decoration: BoxDecoration(
-          color: emphasised ? colors.surface : app.surfaceRead,
+          color: colors.surface,
           borderRadius: radius,
-          border: border,
-          boxShadow: emphasised
-              ? [
-                  BoxShadow(
-                    color: colors.shadow.withValues(alpha: 0.05),
-                    blurRadius: 2,
-                    offset: const Offset(0, 1),
-                  ),
-                  BoxShadow(
-                    color: app.brand.withValues(alpha: expanded ? 0.10 : 0.08),
-                    blurRadius: expanded ? 22 : 14,
-                    offset: Offset(0, expanded ? 8 : 4),
-                  ),
-                ]
-              : const [],
+          border: Border.all(
+            color: unread ? AppColors.primary : AppColors.border,
+            width: unread ? 1 : 1,
+          ),
         ),
         child: ClipRRect(
           borderRadius: radius,
@@ -104,16 +87,6 @@ class NoticeCard extends StatelessWidget {
               onTap: onTap,
               child: Stack(
                 children: [
-                  if (emphasised)
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      child: Container(
-                        width: AppDimensions.unreadBar,
-                        color: app.brand,
-                      ),
-                    ),
                   AnimatedSize(
                     duration: const Duration(milliseconds: 200),
                     curve: Curves.easeOutCubic,
@@ -175,11 +148,10 @@ class _Summary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final app = context.appColors;
     final unread = !notice.isRead;
     final emphasised = unread || expanded;
 
-    final metaColor = emphasised ? colors.onSurfaceVariant : app.muted;
+    final metaColor = emphasised ? colors.onSurfaceVariant : AppColors.primary;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(
@@ -203,7 +175,7 @@ class _Summary extends StatelessWidget {
             child: Icon(
               icon,
               size: 24,
-              color: emphasised ? colors.primary : app.muted,
+              color: emphasised ? colors.primary : AppColors.primary,
             ),
           ),
           SizedBox(width: AppDimensions.paddingMediumSmall),
@@ -211,14 +183,16 @@ class _Summary extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AnimatedDefaultTextStyle(
-                  duration: const Duration(milliseconds: 250),
-                  style: context.text.titleMedium!.copyWith(
-                    fontWeight: emphasised ? FontWeight.w700 : FontWeight.w500,
-                    color: emphasised ? colors.onSurface : app.readText,
-                  ),
-                  child: Text(title),
-                ),
+            AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 250),
+            style: (context.text.titleMedium ?? const TextStyle()).copyWith(
+              fontWeight: emphasised ? FontWeight.w700 : FontWeight.w500,
+              color: emphasised
+                  ? colors.onSurface
+                  : AppColors.primary.withValues(alpha: .5),
+            ),
+            child: Text(title),
+          ),
                 const SizedBox(height: 2),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -304,14 +278,14 @@ class _Details extends StatelessWidget {
                   Icon(
                     Icons.error_outline_rounded,
                     size: 18,
-                    color: app.errorText,
+                    color: AppColors.error,
                   ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       LocaleKeys.notices_card_notSaved.tr(),
                       style: context.text.bodySmall?.copyWith(
-                        color: app.errorText,
+                        color: AppColors.error,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -374,7 +348,7 @@ class _NewLabel extends StatelessWidget {
             width: 7,
             height: 7,
             decoration: BoxDecoration(
-              color: context.appColors.brand,
+              color: AppColors.primary,
               shape: BoxShape.circle,
             ),
           ),
