@@ -1,9 +1,7 @@
 part of 'notices_provider.dart';
 
-
 @ProviderFor(Notices)
 final noticesProvider = NoticesProvider._();
-
 
 final class NoticesProvider
     extends $AsyncNotifierProvider<Notices, List<Notice>> {
@@ -28,8 +26,6 @@ final class NoticesProvider
 }
 
 String _$noticesHash() => r'73da40704a3190400341a4174c8a65c88db61e16';
-
-
 
 abstract class _$Notices extends $AsyncNotifier<List<Notice>> {
   FutureOr<List<Notice>> build();
@@ -123,7 +119,6 @@ final class OpenNoticeIdProvider
   @override
   OpenNoticeId create() => OpenNoticeId();
 
-
   Override overrideWithValue(String? value) {
     return $ProviderOverride(
       origin: this,
@@ -174,7 +169,6 @@ final class FailedNoticeIdsProvider
   @$internal
   @override
   FailedNoticeIds create() => FailedNoticeIds();
-
 
   Override overrideWithValue(Set<String> value) {
     return $ProviderOverride(
@@ -233,7 +227,6 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
     return unreadCount(ref);
   }
 
-
   Override overrideWithValue(int value) {
     return $ProviderOverride(
       origin: this,
@@ -244,15 +237,12 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
 
 String _$unreadCountHash() => r'57ceedda6aa9261d99d9273d2eba5663f2e27e41';
 
-
 @ProviderFor(visibleNotices)
 final visibleNoticesProvider = VisibleNoticesProvider._();
-
 
 final class VisibleNoticesProvider
     extends $FunctionalProvider<List<Notice>, List<Notice>, List<Notice>>
     with $Provider<List<Notice>> {
-
   VisibleNoticesProvider._()
     : super(
         from: null,
@@ -276,7 +266,6 @@ final class VisibleNoticesProvider
   List<Notice> create(Ref ref) {
     return visibleNotices(ref);
   }
-
 
   Override overrideWithValue(List<Notice> value) {
     return $ProviderOverride(

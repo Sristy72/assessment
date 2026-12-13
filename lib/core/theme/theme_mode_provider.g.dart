@@ -1,6 +1,5 @@
 part of 'theme_mode_provider.dart';
 
-
 @ProviderFor(AppThemeMode)
 final appThemeModeProvider = AppThemeModeProvider._();
 

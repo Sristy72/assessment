@@ -27,6 +27,7 @@ class Notices extends _$Notices {
     try {
       await future;
     } catch (_) {
+      // The screen shows the error state.
     }
   }
 
