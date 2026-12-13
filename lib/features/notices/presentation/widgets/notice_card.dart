@@ -2,18 +2,16 @@ import 'package:assesment/core/theme/app_colours.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/extentions/context_extention.dart';
 import '../../../../core/l10n/l10n_format.dart';
 import '../../../../core/l10n/locale_keys.g.dart';
-import '../../../../extentions/context_extention.dart';
-import '../models/notice_item.dart';
+import '../../domain/notice.dart';
 import 'notice_filter_bar.dart';
 import '../../../../core/theme/app_dimentions.dart';
 
 /// One notice. Collapsed it shows title and meta. Tapped, it expands in place
-/// to show the full text (there is no detail screen).
-///
-/// Unread is shown five ways, so it never depends on colour alone:
-/// a "New" text label, a bold title, a left bar, a filled icon and elevation.
+/// to show the full text.
+
 class NoticeCard extends StatelessWidget {
   const NoticeCard({
     super.key,
@@ -26,9 +24,8 @@ class NoticeCard extends StatelessWidget {
     this.onOpenLink,
   });
 
-  final NoticeItem notice;
+  final Notice notice;
 
-  /// "Now" used for the "30 min ago" label (the mock server_time).
   final DateTime now;
   final bool expanded;
   final VoidCallback onTap;
@@ -50,16 +47,14 @@ class NoticeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final locale = context.locale;
 
     final unread = !notice.isRead;
     final emphasised = unread || expanded;
-    final title = notice.title(locale);
+    final title = notice.title(locale.languageCode);
     final time = noticeTimeLabel(context, notice.publishedAt, now);
     final category = NoticeFilterBar.categoryLabel(notice.category);
     final radius = BorderRadius.circular(AppDimensions.radiusLarge);
-
 
     return Semantics(
       button: true,
@@ -72,10 +67,12 @@ class NoticeCard extends StatelessWidget {
       excludeSemantics: !expanded,
       child: Container(
         decoration: BoxDecoration(
-          color: colors.surface,
+          color: emphasised ? AppColors.background : AppColors.background,
           borderRadius: radius,
           border: Border.all(
-            color: unread ? AppColors.primary : AppColors.border,
+            color: unread
+                ? AppColors.primary.withValues(alpha: .4)
+                : AppColors.border,
             width: unread ? 1 : 1,
           ),
         ),
@@ -87,32 +84,27 @@ class NoticeCard extends StatelessWidget {
               onTap: onTap,
               child: Stack(
                 children: [
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    alignment: Alignment.topCenter,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _Summary(
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _Summary(
+                        notice: notice,
+                        title: title,
+                        time: time,
+                        category: category,
+                        expanded: expanded,
+                        saveFailed: saveFailed,
+                        onOpenLink: onOpenLink,
+                        icon: _icon(notice.category, filled: emphasised),
+                      ),
+                      if (expanded)
+                        _Details(
                           notice: notice,
-                          title: title,
-                          time: time,
-                          category: category,
-                          expanded: expanded,
                           saveFailed: saveFailed,
+                          onMarkUnread: onMarkUnread,
                           onOpenLink: onOpenLink,
-                          icon: _icon(notice.category, filled: emphasised),
                         ),
-                        if (expanded)
-                          _Details(
-                            notice: notice,
-                            saveFailed: saveFailed,
-                            onMarkUnread: onMarkUnread,
-                            onOpenLink: onOpenLink,
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
                 ],
               ),
@@ -136,7 +128,7 @@ class _Summary extends StatelessWidget {
     this.onOpenLink,
   });
 
-  final NoticeItem notice;
+  final Notice notice;
   final String title;
   final String time;
   final String category;
@@ -151,8 +143,6 @@ class _Summary extends StatelessWidget {
     final unread = !notice.isRead;
     final emphasised = unread || expanded;
 
-    final metaColor = emphasised ? colors.onSurfaceVariant : AppColors.primary;
-
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppDimensions.paddingMedium,
@@ -161,21 +151,23 @@ class _Summary extends StatelessWidget {
         expanded ? 10 : 14,
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             width: AppDimensions.categoryTile,
             height: AppDimensions.categoryTile,
             decoration: BoxDecoration(
               color: emphasised
-                  ? colors.primaryContainer
-                  : colors.surfaceContainerHighest,
+                  ? AppColors.primary.withValues(alpha: .2)
+                  : AppColors.primary.withValues(alpha: .1),
               borderRadius: BorderRadius.circular(AppDimensions.radiusMedium),
             ),
             child: Icon(
               icon,
               size: 24,
-              color: emphasised ? colors.primary : AppColors.primary,
+              color: emphasised
+                  ? AppColors.muted.withValues(alpha: .7)
+                  : AppColors.muted.withValues(alpha: .4),
             ),
           ),
           SizedBox(width: AppDimensions.paddingMediumSmall),
@@ -183,16 +175,15 @@ class _Summary extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-            AnimatedDefaultTextStyle(
-            duration: const Duration(milliseconds: 250),
-            style: (context.text.titleMedium ?? const TextStyle()).copyWith(
-              fontWeight: emphasised ? FontWeight.w700 : FontWeight.w500,
-              color: emphasised
-                  ? colors.onSurface
-                  : AppColors.primary.withValues(alpha: .5),
-            ),
-            child: Text(title),
-          ),
+                Text(
+                  title,
+                  style: context.text.titleMedium!.copyWith(
+                    fontWeight: emphasised ? FontWeight.w700 : FontWeight.w500,
+                    color: emphasised
+                        ? AppColors.muted
+                        : AppColors.muted.withValues(alpha: .4),
+                  ),
+                ),
                 const SizedBox(height: 2),
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -200,19 +191,29 @@ class _Summary extends StatelessWidget {
                   children: [
                     Text(
                       time,
-                      style: context.text.bodySmall?.copyWith(color: metaColor),
+                      style: context.text.bodySmall?.copyWith(
+                        color: emphasised
+                            ? AppColors.muted
+                            : AppColors.muted.withValues(alpha: .4),
+                      ),
                     ),
                     Container(
                       width: 3,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: metaColor,
+                        color: emphasised
+                            ? AppColors.muted
+                            : AppColors.muted.withValues(alpha: .4),
                         shape: BoxShape.circle,
                       ),
                     ),
                     Text(
                       category,
-                      style: context.text.bodySmall?.copyWith(color: metaColor),
+                      style: context.text.bodySmall?.copyWith(
+                        color: emphasised
+                            ? AppColors.muted
+                            : AppColors.muted.withValues(alpha: .4),
+                      ),
                     ),
                   ],
                 ),
@@ -243,7 +244,7 @@ class _Details extends StatelessWidget {
     this.onOpenLink,
   });
 
-  final NoticeItem notice;
+  final Notice notice;
   final bool saveFailed;
   final VoidCallback? onMarkUnread;
   final VoidCallback? onOpenLink;
@@ -251,7 +252,6 @@ class _Details extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final app = context.appColors;
     // Text lines up with the title: tile (44) + gap (12) + left padding (16).
     final indent =
         AppDimensions.paddingMedium +
@@ -263,7 +263,10 @@ class _Details extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(notice.body(context.locale), style: context.text.bodyMedium),
+          Text(
+            notice.body(context.locale.languageCode),
+            style: context.text.bodyMedium,
+          ),
           if (notice.hasLink) ...[
             SizedBox(height: AppDimensions.paddingSmall),
             LinkChip(highlighted: true, onTap: onOpenLink),
@@ -333,33 +336,10 @@ class _NewLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Container(
-      height: 24,
-      padding: const EdgeInsets.only(left: 8, right: 9),
-      decoration: BoxDecoration(
-        color: colors.primaryContainer,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 7,
-            height: 7,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 5),
-          Text(
-            LocaleKeys.notices_card_newLabel.tr(),
-            style: context.text.labelSmall?.copyWith(
-              color: colors.onPrimaryContainer,
-            ),
-          ),
-        ],
+    return Center(
+      child: Text(
+        LocaleKeys.notices_card_newLabel.tr(),
+        style: context.text.labelSmall?.copyWith(color: AppColors.primary),
       ),
     );
   }
@@ -375,12 +355,13 @@ class LinkChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fg = highlighted ? colors.primary : colors.onSurfaceVariant;
     return Material(
       color: highlighted ? colors.primaryContainer : colors.surface,
       shape: StadiumBorder(
         side: BorderSide(
-          color: highlighted ? colors.primaryContainer : colors.outline,
+          color: highlighted
+              ? AppColors.primary.withValues(alpha: .6)
+              : AppColors.primary.withValues(alpha: .2),
         ),
       ),
       child: InkWell(
@@ -391,12 +372,20 @@ class LinkChip extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.link_rounded, size: 16, color: fg),
+              Icon(
+                Icons.link_rounded,
+                size: 16,
+                color: highlighted
+                    ? AppColors.muted
+                    : AppColors.muted.withValues(alpha: .4),
+              ),
               const SizedBox(width: 5),
               Text(
                 LocaleKeys.notices_card_openLink.tr(),
                 style: context.text.labelSmall?.copyWith(
-                  color: fg,
+                  color: highlighted
+                      ? AppColors.muted
+                      : AppColors.muted.withValues(alpha: .4),
                   fontWeight: FontWeight.w600,
                 ),
               ),

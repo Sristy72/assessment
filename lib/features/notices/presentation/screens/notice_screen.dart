@@ -1,48 +1,149 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../core/theme/theme_mode_notifier.dart';
+import '../../../../core/l10n/l10n_format.dart';
 import '../../../../core/l10n/locale_keys.g.dart';
-import '../models/notice_item.dart';
-import '../sample/sample_notices.dart';
+import '../../../../core/common/snackbars/app_snackbar.dart';
+import '../../../../core/common/widgets/app_empty_widget.dart';
+import '../../../../core/common/widgets/app_error_widget.dart';
+import '../../domain/notice.dart';
+import '../providers/notices_provider.dart';
 import '../widgets/notice_card.dart';
 import '../widgets/notice_filter_bar.dart';
 import '../widgets/notices_header.dart';
+import '../widgets/notices_skeleton.dart';
 import '../widgets/settings_sheet.dart';
 import '../../../../core/theme/app_dimentions.dart';
 
-class NoticeScreen extends StatefulWidget {
+/// The only screen. Notices open in place, there is no detail screen.
+class NoticeScreen extends ConsumerWidget {
   const NoticeScreen({super.key});
 
-  @override
-  State<NoticeScreen> createState() => _NoticeScreenState();
-}
+  // ------------------------------------------------------------- actions
 
-class _NoticeScreenState extends State<NoticeScreen> {
-  StatusFilter _status = StatusFilter.all;
-  NoticeCategory? _category;
-  String? _openId;
+  Future<void> _onCardTap(
+    BuildContext context,
+    WidgetRef ref,
+    Notice notice,
+  ) async {
+    final opening = ref.read(openNoticeIdProvider.notifier).toggle(notice.id);
+    if (opening && !notice.isRead) {
+      await _markRead(context, ref, notice.id);
+    }
+  }
 
-  List<NoticeItem> get _visible =>
-      sampleNotices
-          .where((n) => _status == StatusFilter.all || !n.isRead)
-          .where((n) => _category == null || n.category == _category)
-          .toList()
-        ..sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+  Future<void> _markRead(
+    BuildContext context,
+    WidgetRef ref,
+    String id,
+  ) async {
+    final failed = ref.read(failedNoticeIdsProvider.notifier);
+    failed.remove(id);
+    final ok = await ref.read(noticesProvider.notifier).markRead(id);
+    if (ok || !context.mounted) return;
 
-  int get _unreadCount => sampleNotices.where((n) => !n.isRead).length;
-
-  void _openSettings() {
-    showSettingsSheet(
+    failed.add(id);
+    _showSnack(
       context,
-      themeMode: themeModeNotifier.value,
-      onThemeModeChanged: (mode) => themeModeNotifier.value = mode,
+      LocaleKeys.notices_snackbar_markReadFailed.tr(),
+      LocaleKeys.notices_snackbar_retry.tr(),
+      () => _markRead(context, ref, id),
     );
   }
 
+  Future<void> _markUnread(WidgetRef ref, String id) async {
+    ref.read(openNoticeIdProvider.notifier).clear();
+    await ref.read(noticesProvider.notifier).markUnread(id);
+  }
+
+  Future<void> _markAllRead(BuildContext context, WidgetRef ref) async {
+    final notifier = ref.read(noticesProvider.notifier);
+    final ids = await notifier.markAllRead();
+    if (!context.mounted) return;
+
+    if (ids == null) {
+      _showSnack(
+        context,
+        LocaleKeys.notices_snackbar_markAllFailed.tr(),
+        LocaleKeys.notices_snackbar_retry.tr(),
+        () => _markAllRead(context, ref),
+      );
+    } else if (ids.isNotEmpty) {
+      _showSnack(
+        context,
+        LocaleKeys.notices_snackbar_markedAllRead.tr(
+          args: [localizeDigits(context, '${ids.length}')],
+        ),
+        LocaleKeys.notices_snackbar_undo.tr(),
+        () {
+          for (final id in ids) {
+            notifier.markUnread(id);
+          }
+        },
+      );
+    }
+  }
+
+  void _showSnack(
+    BuildContext context,
+    String message,
+    String action,
+    VoidCallback onAction,
+  ) {
+    AppSnackbar.show(context, message, actionLabel: action, onAction: onAction);
+  }
+
+  // --------------------------------------------------------------- build
+
   @override
-  Widget build(BuildContext context) {
-    final visible = _visible;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notices = ref.watch(noticesProvider);
+    final unread = ref.watch(unreadCountProvider);
+
+    // Show skeleton on initial load and whenever pull-to-refresh is loading.
+    final isLoading = notices.isLoading;
+    final hasError = notices.hasError && !isLoading;
+    final list = notices.value ?? [];
+    final hasList = !isLoading && !hasError && list.isNotEmpty;
+
+    String subtitle;
+    if (isLoading && !notices.hasValue) {
+      subtitle = LocaleKeys.notices_subtitle_loading.tr();
+    } else if (isLoading) {
+      subtitle = LocaleKeys.notices_subtitle_refreshing.tr();
+    } else if (hasError) {
+      subtitle = LocaleKeys.notices_subtitle_couldNotRefresh.tr();
+    } else if (hasList && unread == 0) {
+      subtitle = LocaleKeys.notices_subtitle_allCaughtUp.tr();
+    } else {
+      subtitle = LocaleKeys.notices_subtitle_updated.tr();
+    }
+
+    Widget content;
+    if (isLoading) {
+      content = const Column(
+        children: [
+          FilterBarSkeleton(),
+          Expanded(child: NoticesSkeleton()),
+        ],
+      );
+    } else if (hasError) {
+      content = _refreshable(ref, _errorView(ref));
+    } else if (list.isEmpty) {
+      content = _refreshable(ref, _emptyView(ref));
+    } else {
+      content = Column(
+        children: [
+          NoticeFilterBar(
+            filter: ref.watch(selectedFilterProvider),
+            unreadCount: unread,
+            onChanged: ref.read(selectedFilterProvider.notifier).select,
+          ),
+          Expanded(child: _list(context, ref)),
+        ],
+      );
+    }
 
     return Scaffold(
       body: SafeArea(
@@ -51,46 +152,98 @@ class _NoticeScreenState extends State<NoticeScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             NoticesHeader(
-              unreadCount: _unreadCount,
-              subtitle: LocaleKeys.notices_subtitle_updated.tr(),
-              onMarkAllRead: () {},
-              onOpenSettings: _openSettings,
+              unreadCount: hasList ? unread : 0,
+              subtitle: subtitle,
+              showMarkAllRead: isLoading || hasList,
+              onMarkAllRead: hasList && unread > 0
+                  ? () => _markAllRead(context, ref)
+                  : null,
+              onOpenSettings: () => showSettingsSheet(context),
             ),
             SizedBox(height: AppDimensions.paddingSmall),
-            NoticeFilterBar(
-              status: _status,
-              category: _category,
-              unreadCount: _unreadCount,
-              onStatusChanged: (v) => setState(() => _status = v),
-              onCategoryChanged: (v) => setState(() => _category = v),
-            ),
-            Expanded(
-              child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(
-                  AppDimensions.screenMargin,
-                  AppDimensions.paddingMediumSmall,
-                  AppDimensions.screenMargin,
-                  AppDimensions.paddingXLarge * 2,
-                ),
-                itemCount: visible.length,
-                separatorBuilder: (_, _) =>
-                    SizedBox(height: AppDimensions.cardGap),
-                itemBuilder: (context, i) {
-                  final n = visible[i];
-                  return NoticeCard(
-                    key: ValueKey(n.id),
-                    notice: n,
-                    now: sampleNow,
-                    expanded: _openId == n.id,
-                    onTap: () =>
-                        setState(() => _openId = _openId == n.id ? null : n.id),
-                  );
-                },
-              ),
-            ),
+            Expanded(child: content),
           ],
         ),
       ),
     );
   }
+
+  Widget _list(BuildContext context, WidgetRef ref) {
+    final visible = ref.watch(visibleNoticesProvider);
+    if (visible.isEmpty) return _refreshable(ref, _caughtUpView(ref));
+
+    final openId = ref.watch(openNoticeIdProvider);
+    final failedIds = ref.watch(failedNoticeIdsProvider);
+
+    return RefreshIndicator(
+      onRefresh: ref.read(noticesProvider.notifier).reload,
+      child: ListView.separated(
+        physics: const AlwaysScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          AppDimensions.screenMargin,
+          AppDimensions.paddingMediumSmall,
+          AppDimensions.screenMargin,
+          AppDimensions.paddingXLarge * 2,
+        ),
+        itemCount: visible.length,
+        separatorBuilder: (_, _) => SizedBox(height: AppDimensions.cardGap),
+        itemBuilder: (context, i) {
+          final n = visible[i];
+          return NoticeCard(
+            key: ValueKey(n.id),
+            notice: n,
+            now: DateTime.now(),
+            expanded: openId == n.id,
+            saveFailed: failedIds.contains(n.id) && !n.isRead,
+            onTap: () => _onCardTap(context, ref, n),
+            onMarkUnread: () => _markUnread(ref, n.id),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Lets pull to refresh work on the empty and error views too.
+  Widget _refreshable(WidgetRef ref, Widget child) {
+    return RefreshIndicator(
+      onRefresh: ref.read(noticesProvider.notifier).reload,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(child: child),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyView(WidgetRef ref) => AppEmptyWidget(
+    icon: Icons.campaign_rounded,
+    title: LocaleKeys.notices_empty_title.tr(),
+    message: LocaleKeys.notices_empty_message.tr(),
+    actionLabel: LocaleKeys.notices_empty_action.tr(),
+    actionIcon: Icons.refresh_rounded,
+    onAction: () => ref.invalidate(noticesProvider),
+  );
+
+  Widget _caughtUpView(WidgetRef ref) => AppEmptyWidget(
+    icon: Icons.task_alt_rounded,
+    sparkles: true,
+    title: LocaleKeys.notices_caughtUp_title.tr(),
+    message: LocaleKeys.notices_caughtUp_message.tr(),
+    actionLabel: LocaleKeys.notices_caughtUp_action.tr(),
+    actionIcon: Icons.inbox_outlined,
+    onAction: () {
+      ref.read(selectedFilterProvider.notifier).select(NoticeFilter.all);
+    },
+  );
+
+  Widget _errorView(WidgetRef ref) => AppErrorWidget(
+    title: LocaleKeys.notices_error_title.tr(),
+    message: LocaleKeys.notices_error_message.tr(),
+    retryLabel: LocaleKeys.notices_error_action.tr(),
+    onRetry: () => ref.invalidate(noticesProvider),
+  );
 }

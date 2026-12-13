@@ -12,7 +12,7 @@ class AppEmptyWidget extends StatelessWidget {
   final IconData actionIcon;
   final VoidCallback onAction;
 
-  /// Small dots around the icon ("You're all caught up").
+  /// "You're all caught up").
   final bool sparkles;
 
   const AppEmptyWidget({

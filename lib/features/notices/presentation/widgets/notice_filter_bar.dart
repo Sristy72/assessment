@@ -1,34 +1,41 @@
+import 'package:assesment/core/theme/app_colours.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
+import '../../../../core/extentions/context_extention.dart';
 import '../../../../core/l10n/l10n_format.dart';
 import '../../../../core/l10n/locale_keys.g.dart';
-import '../../../../extentions/context_extention.dart';
-import '../models/notice_item.dart';
+import '../../domain/notice.dart';
 import '../../../../core/theme/app_dimentions.dart';
 
-/// One horizontal row: All / Unread (status) | Classes / Exams / General (category).
+///notice filters.
+enum NoticeFilter { all, unread, classes, exams, general }
+
+/// One horizontal row: All / Unread / Classes / Exams / General.
 class NoticeFilterBar extends StatelessWidget {
   const NoticeFilterBar({
     super.key,
-    required this.status,
-    required this.category,
+    required this.filter,
     required this.unreadCount,
-    required this.onStatusChanged,
-    required this.onCategoryChanged,
+    required this.onChanged,
   });
 
-  final StatusFilter status;
-  final NoticeCategory? category;
+  final NoticeFilter filter;
   final int unreadCount;
-  final ValueChanged<StatusFilter> onStatusChanged;
-
-  /// Tapping the selected category again clears it (null).
-  final ValueChanged<NoticeCategory?> onCategoryChanged;
+  final ValueChanged<NoticeFilter> onChanged;
 
   static String categoryLabel(NoticeCategory c) => switch (c) {
     NoticeCategory.classes => LocaleKeys.notices_filter_classes,
     NoticeCategory.exams => LocaleKeys.notices_filter_exams,
     NoticeCategory.general => LocaleKeys.notices_filter_general,
+  }.tr();
+
+  static String filterLabel(NoticeFilter f) => switch (f) {
+    NoticeFilter.all => LocaleKeys.notices_filter_all,
+    NoticeFilter.unread => LocaleKeys.notices_filter_unread,
+    NoticeFilter.classes => LocaleKeys.notices_filter_classes,
+    NoticeFilter.exams => LocaleKeys.notices_filter_exams,
+    NoticeFilter.general => LocaleKeys.notices_filter_general,
   }.tr();
 
   @override
@@ -42,37 +49,16 @@ class NoticeFilterBar extends StatelessWidget {
           vertical: AppDimensions.paddingSmall,
         ),
         children: [
-          _Chip(
-            label: LocaleKeys.notices_filter_all.tr(),
-            selected: status == StatusFilter.all,
-            onTap: () => onStatusChanged(StatusFilter.all),
-          ),
-          SizedBox(width: AppDimensions.paddingSmall),
-          _Chip(
-            label: LocaleKeys.notices_filter_unread.tr(),
-            selected: status == StatusFilter.unread,
-            count: unreadCount,
-            onTap: () => onStatusChanged(StatusFilter.unread),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppDimensions.paddingSmall,
-            ),
-            child: Center(
-              child: Container(
-                width: 1,
-                height: 20,
-                color: context.colors.outline,
-              ),
-            ),
-          ),
-          for (final c in NoticeCategory.values) ...[
+          for (var i = 0; i < NoticeFilter.values.length; i++) ...[
+            if (i > 0) SizedBox(width: AppDimensions.paddingSmall),
             _Chip(
-              label: categoryLabel(c),
-              selected: category == c,
-              onTap: () => onCategoryChanged(category == c ? null : c),
+              label: filterLabel(NoticeFilter.values[i]),
+              selected: filter == NoticeFilter.values[i],
+              count: NoticeFilter.values[i] == NoticeFilter.unread
+                  ? unreadCount
+                  : null,
+              onTap: () => onChanged(NoticeFilter.values[i]),
             ),
-            SizedBox(width: AppDimensions.paddingSmall),
           ],
         ],
       ),
@@ -96,16 +82,16 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final fg = selected ? colors.onPrimary : colors.onSurfaceVariant;
+    final fg = selected ? AppColors.background : AppColors.primary.withValues(alpha: .6);
     final showCount = count != null && count! > 0;
 
     return Semantics(
       selected: selected,
       button: true,
       child: Material(
-        color: selected ? colors.primary : colors.surface,
+        color: selected ? AppColors.primary : AppColors.background,
         shape: StadiumBorder(
-          side: BorderSide(color: selected ? colors.primary : colors.outline),
+          side: BorderSide(color: selected ? AppColors.primary : AppColors.primary.withValues(alpha: .2)),
         ),
         child: InkWell(
           onTap: onTap,
@@ -115,10 +101,6 @@ class _Chip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (selected && count == null) ...[
-                  Icon(Icons.check_rounded, size: 18, color: fg),
-                  const SizedBox(width: 6),
-                ],
                 Text(
                   label,
                   style: context.text.labelLarge?.copyWith(
@@ -135,8 +117,8 @@ class _Chip extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: selected
-                          ? colors.onPrimary
-                          : colors.primaryContainer,
+                          ? AppColors.background
+                          : AppColors.primary.withValues(alpha: .4),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(

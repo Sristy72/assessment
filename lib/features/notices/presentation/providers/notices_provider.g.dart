@@ -1,31 +1,13 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
-
 part of 'notices_provider.dart';
 
-// **************************************************************************
-// RiverpodGenerator
-// **************************************************************************
-
-// GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint, type=warning
-/// All notices. Loading, error and data come from AsyncValue.
-///
-/// Commit 2 works on the sample notices with fake delays. Commit 3 swaps
-/// `_load` and `_save` for the repository and the mock API.
 
 @ProviderFor(Notices)
 final noticesProvider = NoticesProvider._();
 
-/// All notices. Loading, error and data come from AsyncValue.
-///
-/// Commit 2 works on the sample notices with fake delays. Commit 3 swaps
-/// `_load` and `_save` for the repository and the mock API.
+
 final class NoticesProvider
-    extends $AsyncNotifierProvider<Notices, List<NoticeItem>> {
+    extends $AsyncNotifierProvider<Notices, List<Notice>> {
   /// All notices. Loading, error and data come from AsyncValue.
-  ///
-  /// Commit 2 works on the sample notices with fake delays. Commit 3 swaps
-  /// `_load` and `_save` for the repository and the mock API.
   NoticesProvider._()
     : super(
         from: null,
@@ -45,25 +27,21 @@ final class NoticesProvider
   Notices create() => Notices();
 }
 
-String _$noticesHash() => r'cb5d1979fcefba811796aa72dc0abd307e0e5284';
+String _$noticesHash() => r'73da40704a3190400341a4174c8a65c88db61e16';
 
-/// All notices. Loading, error and data come from AsyncValue.
-///
-/// Commit 2 works on the sample notices with fake delays. Commit 3 swaps
-/// `_load` and `_save` for the repository and the mock API.
 
-abstract class _$Notices extends $AsyncNotifier<List<NoticeItem>> {
-  FutureOr<List<NoticeItem>> build();
+
+abstract class _$Notices extends $AsyncNotifier<List<Notice>> {
+  FutureOr<List<Notice>> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<List<NoticeItem>>, List<NoticeItem>>;
+    final ref = this.ref as $Ref<AsyncValue<List<Notice>>, List<Notice>>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<List<NoticeItem>>, List<NoticeItem>>,
-              AsyncValue<List<NoticeItem>>,
+              AnyNotifier<AsyncValue<List<Notice>>, List<Notice>>,
+              AsyncValue<List<Notice>>,
               Object?,
               Object?
             >;
@@ -71,51 +49,50 @@ abstract class _$Notices extends $AsyncNotifier<List<NoticeItem>> {
   }
 }
 
-@ProviderFor(SelectedStatus)
-final selectedStatusProvider = SelectedStatusProvider._();
+@ProviderFor(SelectedFilter)
+final selectedFilterProvider = SelectedFilterProvider._();
 
-final class SelectedStatusProvider
-    extends $NotifierProvider<SelectedStatus, StatusFilter> {
-  SelectedStatusProvider._()
+final class SelectedFilterProvider
+    extends $NotifierProvider<SelectedFilter, NoticeFilter> {
+  SelectedFilterProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'selectedStatusProvider',
+        name: r'selectedFilterProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$selectedStatusHash();
+  String debugGetCreateSourceHash() => _$selectedFilterHash();
 
   @$internal
   @override
-  SelectedStatus create() => SelectedStatus();
+  SelectedFilter create() => SelectedFilter();
 
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(StatusFilter value) {
+  Override overrideWithValue(NoticeFilter value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<StatusFilter>(value),
+      providerOverride: $SyncValueProvider<NoticeFilter>(value),
     );
   }
 }
 
-String _$selectedStatusHash() => r'731edfe735b42efc366d8a2cc093fb12ffb6f207';
+String _$selectedFilterHash() => r'ad2237750b2420ab5cbd20062ba070a3f1fc2ad0';
 
-abstract class _$SelectedStatus extends $Notifier<StatusFilter> {
-  StatusFilter build();
+abstract class _$SelectedFilter extends $Notifier<NoticeFilter> {
+  NoticeFilter build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<StatusFilter, StatusFilter>;
+    final ref = this.ref as $Ref<NoticeFilter, NoticeFilter>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<StatusFilter, StatusFilter>,
-              StatusFilter,
+              AnyNotifier<NoticeFilter, NoticeFilter>,
+              NoticeFilter,
               Object?,
               Object?
             >;
@@ -123,51 +100,103 @@ abstract class _$SelectedStatus extends $Notifier<StatusFilter> {
   }
 }
 
-@ProviderFor(SelectedCategory)
-final selectedCategoryProvider = SelectedCategoryProvider._();
+@ProviderFor(OpenNoticeId)
+final openNoticeIdProvider = OpenNoticeIdProvider._();
 
-final class SelectedCategoryProvider
-    extends $NotifierProvider<SelectedCategory, NoticeCategory?> {
-  SelectedCategoryProvider._()
+final class OpenNoticeIdProvider
+    extends $NotifierProvider<OpenNoticeId, String?> {
+  OpenNoticeIdProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
-        name: r'selectedCategoryProvider',
+        name: r'openNoticeIdProvider',
         isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
 
   @override
-  String debugGetCreateSourceHash() => _$selectedCategoryHash();
+  String debugGetCreateSourceHash() => _$openNoticeIdHash();
 
   @$internal
   @override
-  SelectedCategory create() => SelectedCategory();
+  OpenNoticeId create() => OpenNoticeId();
 
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(NoticeCategory? value) {
+
+  Override overrideWithValue(String? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<NoticeCategory?>(value),
+      providerOverride: $SyncValueProvider<String?>(value),
     );
   }
 }
 
-String _$selectedCategoryHash() => r'2af701ef1451501839ca4341577195341f6db921';
+String _$openNoticeIdHash() => r'bbcc9910a35ec6cbaecf669e8d28c7e28cd4bea6';
 
-abstract class _$SelectedCategory extends $Notifier<NoticeCategory?> {
-  NoticeCategory? build();
+abstract class _$OpenNoticeId extends $Notifier<String?> {
+  String? build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref = this.ref as $Ref<NoticeCategory?, NoticeCategory?>;
+    final ref = this.ref as $Ref<String?, String?>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<NoticeCategory?, NoticeCategory?>,
-              NoticeCategory?,
+              AnyNotifier<String?, String?>,
+              String?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
+@ProviderFor(FailedNoticeIds)
+final failedNoticeIdsProvider = FailedNoticeIdsProvider._();
+
+final class FailedNoticeIdsProvider
+    extends $NotifierProvider<FailedNoticeIds, Set<String>> {
+  FailedNoticeIdsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'failedNoticeIdsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$failedNoticeIdsHash();
+
+  @$internal
+  @override
+  FailedNoticeIds create() => FailedNoticeIds();
+
+
+  Override overrideWithValue(Set<String> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Set<String>>(value),
+    );
+  }
+}
+
+String _$failedNoticeIdsHash() => r'205e70b7cb4f5b3184705f2b639d3b59d462b5c0';
+
+abstract class _$FailedNoticeIds extends $Notifier<Set<String>> {
+  Set<String> build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<Set<String>, Set<String>>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<Set<String>, Set<String>>,
+              Set<String>,
               Object?,
               Object?
             >;
@@ -204,7 +233,7 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
     return unreadCount(ref);
   }
 
-  /// {@macro riverpod.override_with_value}
+
   Override overrideWithValue(int value) {
     return $ProviderOverride(
       origin: this,
@@ -215,22 +244,15 @@ final class UnreadCountProvider extends $FunctionalProvider<int, int, int>
 
 String _$unreadCountHash() => r'57ceedda6aa9261d99d9273d2eba5663f2e27e41';
 
-/// The notices after the All / Unread and category filters.
 
 @ProviderFor(visibleNotices)
 final visibleNoticesProvider = VisibleNoticesProvider._();
 
-/// The notices after the All / Unread and category filters.
 
 final class VisibleNoticesProvider
-    extends
-        $FunctionalProvider<
-          List<NoticeItem>,
-          List<NoticeItem>,
-          List<NoticeItem>
-        >
-    with $Provider<List<NoticeItem>> {
-  /// The notices after the All / Unread and category filters.
+    extends $FunctionalProvider<List<Notice>, List<Notice>, List<Notice>>
+    with $Provider<List<Notice>> {
+
   VisibleNoticesProvider._()
     : super(
         from: null,
@@ -247,21 +269,21 @@ final class VisibleNoticesProvider
 
   @$internal
   @override
-  $ProviderElement<List<NoticeItem>> $createElement($ProviderPointer pointer) =>
+  $ProviderElement<List<Notice>> $createElement($ProviderPointer pointer) =>
       $ProviderElement(pointer);
 
   @override
-  List<NoticeItem> create(Ref ref) {
+  List<Notice> create(Ref ref) {
     return visibleNotices(ref);
   }
 
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<NoticeItem> value) {
+
+  Override overrideWithValue(List<Notice> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<NoticeItem>>(value),
+      providerOverride: $SyncValueProvider<List<Notice>>(value),
     );
   }
 }
 
-String _$visibleNoticesHash() => r'd6e2a221aadd7ceb7ffa7b905cbca37c5e3af6d3';
+String _$visibleNoticesHash() => r'6223c9246cd050f20160b872c9861a5439ab9da8';

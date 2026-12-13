@@ -1,10 +1,10 @@
 import 'package:assesment/core/theme/app_colours.dart';
 import 'package:flutter/material.dart';
+import 'package:shimmer/shimmer.dart';
 
-import '../../../extentions/context_extention.dart';
 import '../../theme/app_dimentions.dart';
 
-/// A grey placeholder block that gently pulses while content loads.
+/// A placeholder block rendered inside [SkeletonPulse] while content loads.
 class SkeletonBox extends StatelessWidget {
   const SkeletonBox({super.key, this.width, required this.height, this.radius});
 
@@ -27,37 +27,27 @@ class SkeletonBox extends StatelessWidget {
   }
 }
 
-/// Pulses its child's opacity, used around a whole skeleton list.
-class SkeletonPulse extends StatefulWidget {
+/// Applies a shimmer animation (via the `shimmer` package) over skeleton boxes.
+class SkeletonPulse extends StatelessWidget {
   const SkeletonPulse({super.key, required this.child});
 
   final Widget child;
 
   @override
-  State<SkeletonPulse> createState() => _SkeletonPulseState();
-}
-
-class _SkeletonPulseState extends State<SkeletonPulse>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat(reverse: true);
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return FadeTransition(
-      opacity: Tween<double>(
-        begin: 1,
-        end: 0.55,
-      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
-      child: widget.child,
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final baseColor = isDark
+        ? Color.lerp(theme.colorScheme.surface, theme.colorScheme.onSurface, 0.12)!
+        : AppColors.skeleton;
+    final highlightColor = isDark
+        ? Color.lerp(theme.colorScheme.surface, theme.colorScheme.onSurface, 0.24)!
+        : const Color(0xFFF7FCFE);
+
+    return Shimmer.fromColors(
+      baseColor: baseColor,
+      highlightColor: highlightColor,
+      child: child,
     );
   }
 }

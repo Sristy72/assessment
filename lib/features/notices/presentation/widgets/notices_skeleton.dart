@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+
+import '../../../../core/extentions/context_extention.dart';
 import '../../../../core/common/widgets/app_skeleton.dart';
 import '../../../../core/theme/app_dimentions.dart';
-import '../../../../extentions/context_extention.dart';
 
 /// Placeholder chips and cards shaped like the real ones, shown while loading.
 class NoticesSkeleton extends StatelessWidget {
@@ -11,22 +12,20 @@ class NoticesSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SkeletonPulse(
-      child: ListView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          AppDimensions.screenMargin,
-          AppDimensions.paddingMediumSmall,
-          AppDimensions.screenMargin,
-          AppDimensions.paddingLarge,
-        ),
-        children: [
-          for (final w in _titleWidths) ...[
-            _SkeletonCard(titleFactor: w),
-            SizedBox(height: AppDimensions.cardGap),
-          ],
-        ],
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        AppDimensions.screenMargin,
+        AppDimensions.paddingMediumSmall,
+        AppDimensions.screenMargin,
+        AppDimensions.paddingLarge,
       ),
+      children: [
+        for (final w in _titleWidths) ...[
+          _SkeletonCard(titleFactor: w),
+          SizedBox(height: AppDimensions.cardGap),
+        ],
+      ],
     );
   }
 }
@@ -75,29 +74,31 @@ class _SkeletonCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppDimensions.radiusLarge),
         border: Border.all(color: colors.outlineVariant),
       ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SkeletonBox(
-            width: AppDimensions.categoryTile,
-            height: AppDimensions.categoryTile,
-            radius: AppDimensions.radiusMedium,
-          ),
-          SizedBox(width: AppDimensions.paddingMediumSmall),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, c) => Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const SizedBox(height: 3),
-                  SkeletonBox(width: c.maxWidth * titleFactor, height: 14),
-                  const SizedBox(height: 9),
-                  SkeletonBox(width: c.maxWidth * 0.4, height: 11),
-                ],
+      child: SkeletonPulse(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SkeletonBox(
+              width: AppDimensions.categoryTile,
+              height: AppDimensions.categoryTile,
+              radius: AppDimensions.radiusMedium,
+            ),
+            SizedBox(width: AppDimensions.paddingMediumSmall),
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, c) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 3),
+                    SkeletonBox(width: c.maxWidth * titleFactor, height: 14),
+                    const SizedBox(height: 9),
+                    SkeletonBox(width: c.maxWidth * 0.4, height: 11),
+                  ],
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

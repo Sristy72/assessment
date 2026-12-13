@@ -1,6 +1,5 @@
 import 'package:assesment/core/theme/app_colours.dart';
 import 'package:flutter/material.dart';
-import '../../../extentions/context_extention.dart';
 import '../../extentions/context_extention.dart';
 import '../../theme/app_dimentions.dart';
 
@@ -30,10 +29,10 @@ class StateView extends StatelessWidget {
   final VoidCallback onAction;
   final StateTone tone;
 
-  /// Filled button for the main way out (Retry). Outlined otherwise.
+  /// retry
   final bool filledAction;
 
-  /// Small dots around the illustration ("You're all caught up").
+  ///"You're all caught up").
   final bool sparkles;
 
   @override

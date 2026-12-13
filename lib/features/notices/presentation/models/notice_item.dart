@@ -1,11 +1,9 @@
 import 'package:flutter/widgets.dart';
 
 /// Notice category from the mock JSON (`classes`, `exams`, `general`).
-/// Moves to `domain/notice.dart` in commit 3.
 enum NoticeCategory { classes, exams, general }
 
 /// What the notice card needs to draw one notice.
-/// Replaced by the freezed `Notice` in `domain/` in commit 3.
 @immutable
 class NoticeItem {
   const NoticeItem({

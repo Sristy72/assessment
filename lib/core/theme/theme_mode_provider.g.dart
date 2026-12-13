@@ -1,14 +1,5 @@
-// GENERATED CODE - DO NOT MODIFY BY HAND
-
 part of 'theme_mode_provider.dart';
 
-// **************************************************************************
-// RiverpodGenerator
-// **************************************************************************
-
-// GENERATED CODE - DO NOT MODIFY BY HAND
-// ignore_for_file: type=lint, type=warning
-/// Light or dark, chosen in the settings sheet.
 
 @ProviderFor(AppThemeMode)
 final appThemeModeProvider = AppThemeModeProvider._();
@@ -16,7 +7,6 @@ final appThemeModeProvider = AppThemeModeProvider._();
 /// Light or dark, chosen in the settings sheet.
 final class AppThemeModeProvider
     extends $NotifierProvider<AppThemeMode, ThemeMode> {
-  /// Light or dark, chosen in the settings sheet.
   AppThemeModeProvider._()
     : super(
         from: null,
@@ -45,8 +35,6 @@ final class AppThemeModeProvider
 }
 
 String _$appThemeModeHash() => r'2ff6f8558f696b0a7df212604e8b4ab74698ba2f';
-
-/// Light or dark, chosen in the settings sheet.
 
 abstract class _$AppThemeMode extends $Notifier<ThemeMode> {
   ThemeMode build();

@@ -1,7 +1,18 @@
 import 'package:flutter/material.dart';
 
+import '../theme/app_colours.dart';
+
+
+
 extension ContextExtensions on BuildContext {
   ThemeData get theme => Theme.of(this);
+
+  ColorScheme get colors => Theme.of(this).colorScheme;
+
+  TextTheme get text => Theme.of(this).textTheme;
+
+  /// Extra colours from the design kit (unread bar, read card...).
+  AppColors get appColors => Theme.of(this).extension<AppColors>()!;
 
   Size get screenSize => MediaQuery.sizeOf(this);
 

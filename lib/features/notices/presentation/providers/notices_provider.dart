@@ -1,34 +1,32 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../core/debug/debug_flags.dart';
-import '../models/notice_item.dart';
-import '../sample/sample_notices.dart';
+import '../../domain/notice.dart';
+import '../../domain/notice_repository.dart';
+import '../widgets/notice_filter_bar.dart' show NoticeFilter;
 
 part 'notices_provider.g.dart';
 
 /// All notices. Loading, error and data come from AsyncValue.
-///
-/// Commit 2 works on the sample notices with fake delays. Commit 3 swaps
-/// `_load` and `_save` for the repository and the mock API.
 @Riverpod(keepAlive: true)
 class Notices extends _$Notices {
   /// Ids with a save in flight. Stops double taps sending two requests.
   final _saving = <String>{};
 
+  NoticeRepository get _repo => ref.read(noticeRepositoryProvider);
+
   @override
-  Future<List<NoticeItem>> build() async {
-    final list = await _load();
+  Future<List<Notice>> build() async {
+    final list = [...await _repo.getNotices()];
     list.sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
     return list;
   }
 
-  /// Pull to refresh. Keeps the list on screen while it loads.
+  /// Pull to refresh. Shows the loading skeleton until notices finish loading.
   Future<void> reload() async {
     ref.invalidateSelf();
     try {
       await future;
     } catch (_) {
-      // The screen shows the error state.
     }
   }
 
@@ -41,7 +39,7 @@ class Notices extends _$Notices {
     _saving.add(id);
     _setRead([id], true);
     try {
-      await _save();
+      await _repo.markRead(id);
       return true;
     } catch (_) {
       _setRead([id], false);
@@ -56,7 +54,7 @@ class Notices extends _$Notices {
     _saving.add(id);
     _setRead([id], false);
     try {
-      await _save();
+      await _repo.markUnread(id);
       return true;
     } catch (_) {
       _setRead([id], true);
@@ -69,7 +67,7 @@ class Notices extends _$Notices {
   /// Returns the ids it marked (for Undo), or null if the save failed.
   Future<List<String>?> markAllRead() async {
     final ids = [
-      for (final n in state.value ?? <NoticeItem>[])
+      for (final n in state.value ?? <Notice>[])
         if (!n.isRead) n.id,
     ];
     if (ids.isEmpty || _saving.contains('all')) return [];
@@ -77,7 +75,7 @@ class Notices extends _$Notices {
     _saving.add('all');
     _setRead(ids, true);
     try {
-      await _save();
+      await _repo.markAllRead(ids);
       return ids;
     } catch (_) {
       _setRead(ids, false); // put back only the ones we changed
@@ -94,43 +92,42 @@ class Notices extends _$Notices {
       for (final n in list) ids.contains(n.id) ? n.copyWith(isRead: isRead) : n,
     ]);
   }
-
-  // ---- Temporary until commit 3 (data layer) ----
-
-  Future<List<NoticeItem>> _load() async {
-    await Future<void>.delayed(const Duration(seconds: 5));
-    if (DebugFlags.failNextLoad) {
-      DebugFlags.failNextLoad = false;
-      throw Exception('load failed');
-    }
-    if (DebugFlags.emptyResponse) return [];
-    return [...sampleNotices];
-  }
-
-  Future<void> _save() async {
-    await Future<void>.delayed(const Duration(milliseconds: 500));
-    if (DebugFlags.failNextSave) {
-      DebugFlags.failNextSave = false;
-      throw Exception('save failed');
-    }
-  }
 }
 
 @riverpod
-class SelectedStatus extends _$SelectedStatus {
+class SelectedFilter extends _$SelectedFilter {
   @override
-  StatusFilter build() => StatusFilter.all;
+  NoticeFilter build() => NoticeFilter.all;
 
-  void select(StatusFilter value) => state = value;
+  void select(NoticeFilter value) => state = value;
 }
 
 @riverpod
-class SelectedCategory extends _$SelectedCategory {
+class OpenNoticeId extends _$OpenNoticeId {
   @override
-  NoticeCategory? build() => null;
+  String? build() => null;
 
-  /// null means "any category".
-  void select(NoticeCategory? category) => state = category;
+  /// Toggles [id] open/closed and returns whether it is now open.
+  bool toggle(String id) {
+    final opening = state != id;
+    state = opening ? id : null;
+    return opening;
+  }
+
+  void clear() => state = null;
+}
+
+@riverpod
+class FailedNoticeIds extends _$FailedNoticeIds {
+  @override
+  Set<String> build() => const {};
+
+  void add(String id) => state = {...state, id};
+
+  void remove(String id) {
+    if (!state.contains(id)) return;
+    state = {...state}..remove(id);
+  }
 }
 
 @riverpod
@@ -139,14 +136,19 @@ int unreadCount(Ref ref) {
   return list.where((n) => !n.isRead).length;
 }
 
-/// The notices after the All / Unread and category filters.
+/// The notices after the active single-select filter.
 @riverpod
-List<NoticeItem> visibleNotices(Ref ref) {
+List<Notice> visibleNotices(Ref ref) {
   final list = ref.watch(noticesProvider).value ?? [];
-  final status = ref.watch(selectedStatusProvider);
-  final category = ref.watch(selectedCategoryProvider);
-  return list
-      .where((n) => status == StatusFilter.all || !n.isRead)
-      .where((n) => category == null || n.category == category)
-      .toList();
+  final filter = ref.watch(selectedFilterProvider);
+  return switch (filter) {
+    NoticeFilter.all => list,
+    NoticeFilter.unread => list.where((n) => !n.isRead).toList(),
+    NoticeFilter.classes =>
+      list.where((n) => n.category == NoticeCategory.classes).toList(),
+    NoticeFilter.exams =>
+      list.where((n) => n.category == NoticeCategory.exams).toList(),
+    NoticeFilter.general =>
+      list.where((n) => n.category == NoticeCategory.general).toList(),
+  };
 }

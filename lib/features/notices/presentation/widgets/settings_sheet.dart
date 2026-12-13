@@ -1,44 +1,26 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../../core/extentions/context_extention.dart';
 import '../../../../core/l10n/locale_keys.g.dart';
 import '../../../../core/theme/app_dimentions.dart';
-import '../../../../extentions/context_extention.dart';
+import '../../../../core/theme/theme_mode_provider.dart';
 
 /// Settings: language (English / বাংলা) and theme (Light / Dark).
-Future<void> showSettingsSheet(
-  BuildContext context, {
-  required ThemeMode themeMode,
-  required ValueChanged<ThemeMode> onThemeModeChanged,
-}) {
+Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
-    builder: (_) => _SettingsSheet(
-      themeMode: themeMode,
-      onThemeModeChanged: onThemeModeChanged,
-    ),
+    builder: (_) => const _SettingsSheet(),
   );
 }
 
-class _SettingsSheet extends StatefulWidget {
-  const _SettingsSheet({
-    required this.themeMode,
-    required this.onThemeModeChanged,
-  });
-
-  final ThemeMode themeMode;
-  final ValueChanged<ThemeMode> onThemeModeChanged;
+class _SettingsSheet extends ConsumerWidget {
+  const _SettingsSheet();
 
   @override
-  State<_SettingsSheet> createState() => _SettingsSheetState();
-}
-
-class _SettingsSheetState extends State<_SettingsSheet> {
-  late ThemeMode _mode = widget.themeMode;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final mode = ref.watch(appThemeModeProvider);
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -90,11 +72,9 @@ class _SettingsSheetState extends State<_SettingsSheet> {
                 ),
               ],
               showSelectedIcon: false,
-              selected: {_mode},
-              onSelectionChanged: (v) {
-                setState(() => _mode = v.first);
-                widget.onThemeModeChanged(v.first);
-              },
+              selected: {mode},
+              onSelectionChanged: (v) =>
+                  ref.read(appThemeModeProvider.notifier).set(v.first),
             ),
           ],
         ),

@@ -1,11 +1,10 @@
+import 'package:assesment/core/theme/app_colours.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../core/extentions/context_extention.dart';
-import '../../../../core/l10n/l10n_format.dart';
 import '../../../../core/l10n/locale_keys.g.dart';
 import '../../../../core/theme/app_dimentions.dart';
-import '../../../../extentions/context_extention.dart';
 
 /// "Notices" title with the unread count badge, the subtitle line,
 /// the "Mark all read" button and the settings button.
@@ -29,8 +28,6 @@ class NoticesHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
     return Padding(
       padding: EdgeInsets.fromLTRB(
         AppDimensions.headerMargin,
@@ -53,20 +50,6 @@ class NoticesHeader extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    SizedBox(width: AppDimensions.paddingSmall + 2),
-                    // AnimatedSwitcher(
-                    //   duration: const Duration(milliseconds: 150),
-                    //   transitionBuilder: (child, animation) => ScaleTransition(
-                    //     scale: animation,
-                    //     child: FadeTransition(opacity: animation, child: child),
-                    //   ),
-                    //   child: unreadCount > 0
-                    //       ? _CountBadge(
-                    //           key: ValueKey(unreadCount),
-                    //           count: unreadCount,
-                    //         )
-                    //       : const SizedBox.shrink(),
-                    // ),
                   ],
                 ),
               ),
@@ -74,57 +57,18 @@ class NoticesHeader extends StatelessWidget {
               if (showMarkAllRead) ...[
                 TextButton(
                   onPressed: onMarkAllRead,
-                 child: Text(LocaleKeys.notices_markAllRead.tr()),
+                  child: Text(LocaleKeys.notices_markAllRead.tr(), style: TextStyle(color: AppColors.primary),),
                 ),
                 SizedBox(width: AppDimensions.paddingXSmall + 2),
               ],
               _SettingsButton(onPressed: onOpenSettings),
             ],
           ),
-          // Text(
-          //   subtitle,
-          //   style: context.text.bodySmall?.copyWith(
-          //     fontSize: 13,
-          //     color: colors.onSurfaceVariant,
-          //   ),
-          // ),
         ],
       ),
     );
   }
 }
-//
-// class _CountBadge extends StatelessWidget {
-//   const _CountBadge({super.key, required this.count});
-//
-//   final int count;
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     final colors = context.colors;
-//     return Semantics(
-//       label: LocaleKeys.notices_unreadBadge.tr(args: ['$count']),
-//       excludeSemantics: true,
-//       child: Container(
-//         constraints: const BoxConstraints(minWidth: 24),
-//         height: 24,
-//         padding: const EdgeInsets.symmetric(horizontal: 7),
-//         alignment: Alignment.center,
-//         decoration: BoxDecoration(
-//           color: colors.primary,
-//           borderRadius: BorderRadius.circular(12),
-//         ),
-//         child: Text(
-//           localizeDigits(context, '$count'),
-//           style: context.text.labelSmall?.copyWith(
-//             fontSize: 13,
-//             color: colors.onPrimary,
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
 
 class _SettingsButton extends StatelessWidget {
   const _SettingsButton({required this.onPressed});
