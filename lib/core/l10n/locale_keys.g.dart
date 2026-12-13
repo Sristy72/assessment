@@ -22,6 +22,7 @@ abstract class LocaleKeys {
   static const notices_filter = 'notices.filter';
   static const notices_card_newLabel = 'notices.card.newLabel';
   static const notices_card_openLink = 'notices.card.openLink';
+  static const notices_card_markAsRead = 'notices.card.markAsRead';
   static const notices_card_markedAsRead = 'notices.card.markedAsRead';
   static const notices_card_markAsUnread = 'notices.card.markAsUnread';
   static const notices_card_notSaved = 'notices.card.notSaved';
@@ -52,6 +53,10 @@ abstract class LocaleKeys {
   static const notices_error = 'notices.error';
   static const notices_snackbar_markReadFailed =
       'notices.snackbar.markReadFailed';
+  static const notices_snackbar_markUnreadFailed =
+      'notices.snackbar.markUnreadFailed';
+  static const notices_snackbar_markedAsUnread =
+      'notices.snackbar.markedAsUnread';
   static const notices_snackbar_markAllFailed =
       'notices.snackbar.markAllFailed';
   static const notices_snackbar_markedAllRead =

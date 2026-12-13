@@ -12,6 +12,8 @@ class Notices extends _$Notices {
   /// Ids with a save in flight. Stops double taps sending two requests.
   final _saving = <String>{};
 
+  bool isSaving(String id) => _saving.contains(id);
+
   NoticeRepository get _repo => ref.read(noticeRepositoryProvider);
 
   @override

@@ -21,6 +21,7 @@
     "card": {
       "newLabel": "নতুন",
       "openLink": "লিংক খুলুন",
+      "markAsRead": "পঠিত করুন",
       "markedAsRead": "পড়া হয়েছে",
       "markAsUnread": "অপঠিত করুন",
       "notSaved": "সংরক্ষণ হয়নি। এখনও অপঠিত",
@@ -56,6 +57,8 @@
     },
     "snackbar": {
       "markReadFailed": "পঠিত করা যায়নি",
+      "markUnreadFailed": "অপঠিত করা যায়নি",
+      "markedAsUnread": "অপঠিত করা হয়েছে",
       "markAllFailed": "সব পঠিত করা যায়নি",
       "markedAllRead": "{}টি নোটিশ পঠিত হয়েছে",
       "retry": "আবার চেষ্টা",

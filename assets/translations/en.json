@@ -21,6 +21,7 @@
     "card": {
       "newLabel": "New",
       "openLink": "Open link",
+      "markAsRead": "Mark as read",
       "markedAsRead": "Marked as read",
       "markAsUnread": "Mark as unread",
       "notSaved": "Not saved. Still unread",
@@ -56,6 +57,8 @@
     },
     "snackbar": {
       "markReadFailed": "Couldn't mark as read",
+      "markUnreadFailed": "Couldn't mark as unread",
+      "markedAsUnread": "Marked as unread",
       "markAllFailed": "Couldn't mark all as read",
       "markedAllRead": "{} notices marked as read",
       "retry": "Retry",
