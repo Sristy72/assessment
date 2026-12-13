@@ -355,8 +355,11 @@ class LinkChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final isDark = colors.brightness == Brightness.dark;
     return Material(
-      color: highlighted ? colors.primaryContainer : colors.surface,
+      color: isDark
+          ? AppColors.background
+          : (highlighted ? colors.primaryContainer : colors.surface),
       shape: StadiumBorder(
         side: BorderSide(
           color: highlighted
