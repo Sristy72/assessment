@@ -125,12 +125,31 @@ Key Decisions
     from scratch.
 
 WHAT I CUT
- - Settings has only language and theme.
+ - Settings has only language and theme. Saving the language but not the theme. 
+   By restarting app theme will be light.
  - Real dates. The mock JSON gives only a time ("09:45:00"), so every
    notice is shown as published today.
  - In the dark mode ui is not much user friendly
  - When swiping a notice in either direction, the same Mark as Read/Unread option appears. 
    I want to keep the Delete option on one side. 
 
+WITH MORE TIME
+ - Save the theme choice
+ - Failed saves automatically when the connection comes back.
+ - Add pagination.
+ - I will make the UI more user friendly in the dark theme.
+ - Keep delete and read or unread option when swiping
 
+AI USAGE LOG
+  - Read this assessment and describe me what to do
+  - Make me UI so that i can use all the size, colour and text
+  - I have worded with getx and bloc state management so describe me the riverpod state management that 
+    i need to use in this project so that i can complete the project.
+  - Make me the riverpod state management for my project and 
+  - give me proper direction how i can implement this in my project.
+  - Add the swipe feature in the notice
+  - keep the unread notice first
+  - add class, exams and general also in the filter
+  - I have experience working with real server APIs, so how can I work efficiently with a mock API and 
+    how i can organize the file and folder.
 
