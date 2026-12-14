@@ -73,7 +73,6 @@ class MockNoticesApi extends Interceptor {
       );
     }
 
-
     if (isLoad && DebugFlags.failNextLoad) {
       DebugFlags.failNextLoad = false;
       return handler.reject(_serverError(options));

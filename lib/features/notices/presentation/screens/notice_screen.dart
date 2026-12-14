@@ -19,7 +19,6 @@ import '../widgets/notice_filter_bar.dart';
 import '../widgets/notices_header.dart';
 import '../widgets/notices_skeleton.dart';
 import '../widgets/settings_sheet.dart';
-import '../../../../core/theme/app_dimentions.dart';
 
 /// The only screen. Notices open in place, there is no detail screen.
 class NoticeScreen extends ConsumerWidget {
@@ -56,24 +55,14 @@ class NoticeScreen extends ConsumerWidget {
   Future<void> _markRead(
     BuildContext context,
     WidgetRef ref,
-    String id,
-  ) async {
     String id, {
     bool showUndo = false,
   }) async {
     final failed = ref.read(failedNoticeIdsProvider.notifier);
     failed.remove(id);
     final ok = await ref.read(noticesProvider.notifier).markRead(id);
-    if (ok || !context.mounted) return;
     if (!context.mounted) return;
 
-    failed.add(id);
-    _showSnack(
-      context,
-      LocaleKeys.notices_snackbar_markReadFailed.tr(),
-      LocaleKeys.notices_snackbar_retry.tr(),
-      () => _markRead(context, ref, id),
-    );
     if (!ok) {
       failed.add(id);
       _showSnack(
@@ -95,9 +84,6 @@ class NoticeScreen extends ConsumerWidget {
     }
   }
 
-  Future<void> _markUnread(WidgetRef ref, String id) async {
-    ref.read(openNoticeIdProvider.notifier).clear();
-    await ref.read(noticesProvider.notifier).markUnread(id);
   Future<void> _markUnread(
     BuildContext context,
     WidgetRef ref,
@@ -260,17 +246,8 @@ class NoticeScreen extends ConsumerWidget {
         ),
         itemCount: visible.length,
         separatorBuilder: (_, _) => SizedBox(height: AppDimensions.cardGap),
-        itemBuilder: (context, i) {
         itemBuilder: (_, i) {
           final n = visible[i];
-          return NoticeCard(
-            key: ValueKey(n.id),
-            notice: n,
-            now: DateTime.now(),
-            expanded: openId == n.id,
-            saveFailed: failedIds.contains(n.id) && !n.isRead,
-            onTap: () => _onCardTap(context, ref, n),
-            onMarkUnread: () => _markUnread(ref, n.id),
           return Dismissible(
             key: ValueKey('notice_dismiss_${n.id}'),
             direction: DismissDirection.horizontal,
