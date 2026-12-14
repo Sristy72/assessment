@@ -19,7 +19,10 @@ class Notices extends _$Notices {
   @override
   Future<List<Notice>> build() async {
     final list = [...await _repo.getNotices()];
-    list.sort((a, b) => b.publishedAt.compareTo(a.publishedAt));
+    list.sort((a, b) {
+      if (a.isRead != b.isRead) return a.isRead ? 1 : -1;
+      return b.publishedAt.compareTo(a.publishedAt);
+    });
     return list;
   }
 

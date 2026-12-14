@@ -63,5 +63,74 @@ read at once, then rolls back to unread with a Retry snackbar. Or user can turn 
 and try to read it will roll back to unread and show a retry snackbar.
 
 
+Required Features
+I have done all the required features.
+    - Showing Notices list, Unread notices first.
+    - All and Unread filter chips(with unread count badge).
+    - Tap a notice to expand it in place. There is no detail screen.
+    - Opening an unread notice marks it read at once.
+    - Mark all read, also optimistic. On failure it rolls back only the
+      notices it changed.
+    - Failed saves roll back and show a snackbar with Retry.
+    - Double taps are ignored while a save is in progress.
+    - Pull to refresh, skeleton loading, empty state, error state with Retry.
+    - Read state survives an app restart because of local storage.
+    - In Settings i keep English and Bangla, light and dark theme.
+
+Bonus Features
+    - Category filter chips: Classes, Exams, General.
+    - Swipe a card to mark it read or unread, with Undo(swipe work horizontally from left or right side).
+    - "Open link" attachment chip when a notice has a link.
+
+Key Decisions
+
+1) Riverpod with codegen, kept small.Small providers handle the selected filter, the open card, the failed ids, the
+   unread count and the visible list. AsyncValue gives loading, error and data states.
+
+2) Screens never import the data layer. The domain declares noticeRepositoryProvider, and main.dart overrides it
+   with NoticeRepositoryImpl. The presentation layer only knows the interface.
+
+3) Mock API as a Dio interceptor
+   MockNoticesApi answers the brief's endpoints from
+   assets/mock/notices.json:
+   GET  /notices
+   GET  /notices?filter=unread
+   POST /notices/{id}/read
+   POST /notices/read-all
+
+4) One extra endpoint for Undo
+   I added POST /notices/{id}/unread so swipe-to-unread and Undo can save.
+
+5) The read status is saved in two places:
+  i. Mock API: Keeps the updated read status in memory, so the next time we fetch the notices, it shows the latest status.
+  ii. Local storage (Hive): Saves the read status on the device only after the API successfully updates it. 
+       If the API update fails, nothing is saved locally. This prevents incorrect data from being stored.
+
+6) Delays
+   The brief mentions both 0.5 seconds and 5 seconds. Loads wait 5 seconds
+   so the skeleton is easy to check. Saves wait 0.5 seconds.
+
+7) Real offline check
+   The mock data is local, so turning off the internet would change nothing on its own. 
+   The mock API checks the connection first, so the error state appears when the device is offline, 
+   as the brief describes.
+
+8) Unread does not rely on colour alone. An unread notice has a "New" label, a bold title, a filled icon.
+
+9) Used the mentioned colour
+
+10) Built on my own core
+    I kept my existing core folder (theme, ApiClient, Hive storage,
+    snackbar, empty and error widgets) and adapted it instead of starting
+    from scratch.
+
+WHAT I CUT
+ - Settings has only language and theme.
+ - Real dates. The mock JSON gives only a time ("09:45:00"), so every
+   notice is shown as published today.
+ - In the dark mode ui is not much user friendly
+ - When swiping a notice in either direction, the same Mark as Read/Unread option appears. 
+   I want to keep the Delete option on one side. 
+
 
 
