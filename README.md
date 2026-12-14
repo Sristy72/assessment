@@ -9,6 +9,7 @@ snackbar offers Retry(Retry Snackbar will not disappear automatically because we
 Keep setting button to work in English and Bangla language, in light and dark mode.
 
 [screen recording](https://drive.google.com/file/d/1xR7T1dGqyFmhYkzJ1V5kN_nT62M-SsdH/view?usp=sharing)
+
 [screenshots](https://drive.google.com/drive/folders/1peJjshWmA17u-O2-Z9nLmQFJF9S23Irk?usp=sharing)
 
 CONTENTS
