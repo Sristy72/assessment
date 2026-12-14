@@ -8,6 +8,8 @@ and tapping a notice opens it in place and marks it read straight away. If the s
 snackbar offers Retry(Retry Snackbar will not disappear automatically because we need to test retry button working or not). 
 Keep setting button to work in English and Bangla language, in light and dark mode.
 
+[screen recording](https://drive.google.com/file/d/1xR7T1dGqyFmhYkzJ1V5kN_nT62M-SsdH/view?usp=sharing)
+
 CONTENTS
 ------------------------------------
 1. How to run
